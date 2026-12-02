@@ -2,7 +2,6 @@ package org.example.backend.controller;
 
 import lombok.AllArgsConstructor;
 import org.example.backend.model.Station;
-import org.example.backend.model.StationsList;
 import org.example.backend.service.SearchStationsService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

@@ -38,23 +38,4 @@ public class SearchStationsService {
                 .body(StationsList.class)
                 .stations();
     }
-//        System.out.println(TK_API_KEY);
-//        return new StationsList(List.of(new Station(
-//                "196d6a02-b44f-435e-b49c-a6eab994e8d9",
-//                "bft-willer Station 1812",
-//                "bft-willer",
-//                "Dreilanden",
-//                "Sankt Peter-Ording",
-//                54.3238,
-//                8.6121,
-//                18.4,
-//                2.039,
-//                1.999,
-//                1.999,
-//                false,
-//                "7",
-//                25826
-//        )));
-//    }
-
 }
