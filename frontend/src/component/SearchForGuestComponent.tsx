@@ -5,6 +5,8 @@ import type {OpenPlzSuggestion} from "../type/OpenPlzSuggestion.ts";
 
 type SearchForGuestProps = {
     setStations: (stations: Station[]) => void;
+    serviceAvailable: boolean;
+    setServiceAvailable: (isAvailable: boolean) => void;
 }
 
 export default function SearchForGuestComponent(props: Readonly<SearchForGuestProps>) {
@@ -106,42 +108,44 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
             return;
         }
         axios.get("/api/stations" +
-                "?longitude=" + coordinates[0] +
-                "&latitude=" + coordinates[1])
+            "?longitude=" + coordinates[0] +
+            "&latitude=" + coordinates[1])
             .then((response) => {
                 props.setStations(response.data)
             })
             .catch((error) => {
-                console.log(error);
-                alert("Could not get stations!");
+                console.error(error.response?.data);
+                props.setServiceAvailable(false);
+                alert("Could not get stations: " + error.response?.data?.message);
             });
     }
 
     return (
         <form onSubmit={handleSubmit} className="location-search">
-            <label htmlFor="location">
+                <label htmlFor="location">
 
-                <input
-                    type="text"
-                    id="location"
-                    placeholder="PLZ or Stadt"
-                    value={location}
-                    onChange={handleChange}/>
-            </label>
-            <button type="submit" disabled={coordinates.length !== 2}>Search</button>
-            {openPlzSuggestions.length > 0 &&
-                <div className="suggestions" onScroll={handleScroll}>
-                    {openPlzSuggestions.map((item) => (
-                        <div
-                            key={item.postalCode + item.name}
-                            className="suggestion-item"
-                            onClick={() => handleSelect(item)}
-                        >
-                            <p>{item.postalCode}, {item.name}, {item.federalState.name}</p>
-                        </div>
-                    ))}
-                </div>
-            }
+                    <input
+                        type="text"
+                        id="location"
+                        placeholder="PLZ or Stadt"
+                        value={location}
+                        disabled={!props.serviceAvailable}
+                        onChange={handleChange}/>
+                </label>
+                <button type="submit" disabled={!props.serviceAvailable || coordinates.length !== 2}>Search</button>
+                {openPlzSuggestions.length > 0 &&
+                    <div className="suggestions" onScroll={handleScroll}>
+                        {openPlzSuggestions.map((item) => (
+                            <div
+                                key={item.postalCode + item.name}
+                                className="suggestion-item"
+                                onClick={() => handleSelect(item)}
+                            >
+                                <p>{item.postalCode}, {item.name}, {item.federalState.name}</p>
+                            </div>
+                        ))}
+                    </div>
+                }
         </form>
     );
 }

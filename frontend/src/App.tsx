@@ -6,13 +6,15 @@ import StationPreviewComponent from "./component/StationPreviewComponent.tsx";
 function App() {
 
     const [stations, setStations] = useState<Station[] | undefined>()
+    const [serviceAvailable, setServiceAvailable] = useState(true);
 
     return (
         <>
             <h1>Time2Fuel</h1>
             <main>
-            <SearchForGuestComponent setStations={setStations}/>
-            {!stations && <p>Please provide location</p>}
+            <SearchForGuestComponent setStations={setStations} setServiceAvailable={setServiceAvailable} serviceAvailable={serviceAvailable}/>
+            {!stations && serviceAvailable && <p>Please provide location</p>}
+            {!serviceAvailable && <p>Service is down currently. Please report to admin. (TBD in future)</p>}
             {stations &&
                 stations.map((station) => <StationPreviewComponent
                     key={station.id}
