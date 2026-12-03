@@ -15,12 +15,14 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
     const [openPlzSuggestions, setOpenPlzSuggestions] = useState<OpenPlzSuggestion[]>([]);
     const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
 
 
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
         const value = e.target.value;
         setLocation(value);
         setCoordinates([]);
+        setHasMore(true);
 
         if (value.length < 2) {
             setOpenPlzSuggestions([]);
@@ -36,6 +38,7 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
         setLoading(true);
         axios.get(url_request)
             .then(response => {
+                setHasMore(response.data.length === 20);
                 setOpenPlzSuggestions(response.data);
             })
             .catch(error => {
@@ -53,7 +56,7 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
 
         if (
             element.scrollTop + element.clientHeight >= element.scrollHeight - 10
-            && !loading
+            && !loading && hasMore
         ) {
             const nextPage = page + 1;
             const isPostcode = "0123456789".includes(location.trim()[0]);
@@ -69,7 +72,7 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
                     if (response.data.length === 0) {
                         return;
                     }
-
+                    setHasMore(response.data.length === 20);
                     setOpenPlzSuggestions(prev => [...prev, ...response.data]);
                     setPage(nextPage);
 
