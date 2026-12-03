@@ -16,10 +16,7 @@ function App() {
             {stations &&
                 stations.map((station) => <StationPreviewComponent
                     key={station.id}
-                    name={station.name}
-                    brand={station.brand}
-                    street={station.street}
-                    place={station.place}/>)
+                    station={station}/>)
             }
             </main>
             <footer>

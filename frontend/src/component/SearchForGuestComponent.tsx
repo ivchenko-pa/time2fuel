@@ -1,4 +1,4 @@
-import React, {type ChangeEvent, type SubmitEvent, type UIEvent, useState} from 'react';
+import {type ChangeEvent, type SubmitEvent, type UIEvent, useState} from 'react';
 import type {Station} from "../type/Station.ts";
 import axios from "axios";
 import type {OpenPlzSuggestion} from "../type/OpenPlzSuggestion.ts";
@@ -18,6 +18,7 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
         const value = e.target.value;
         setLocation(value);
+        setCoordinates([]);
 
         if (value.length < 2) {
             setOpenPlzSuggestions([]);
@@ -101,6 +102,9 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
+        if (coordinates.length !== 2) {
+            return;
+        }
         axios.get("/api/stations" +
                 "?longitude=" + coordinates[0] +
                 "&latitude=" + coordinates[1])
@@ -124,7 +128,7 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
                     value={location}
                     onChange={handleChange}/>
             </label>
-            <button type="submit">Search</button>
+            <button type="submit" disabled={coordinates.length !== 2}>Search</button>
             {openPlzSuggestions.length > 0 &&
                 <div className="suggestions" onScroll={handleScroll}>
                     {openPlzSuggestions.map((item) => (
