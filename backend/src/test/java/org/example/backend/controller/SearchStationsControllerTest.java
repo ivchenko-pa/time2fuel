@@ -28,7 +28,7 @@ class SearchStationsControllerTest {
     @Autowired
     private MockRestServiceServer mockRestServiceServer;
 
-    @Value("${tankkoenig.api.key}")
+    @Value("${tankerkoenig.api.key}")
     private String apiKey;
 
     @Test

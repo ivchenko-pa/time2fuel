@@ -22,7 +22,7 @@ public class SearchStationsService {
 
     private final RestClient restClient;
 
-    @Value("${tankkoenig.api.key}")
+    @Value("${tankerkoenig.api.key}")
     private String apiKey;
 
     public List<Station> getStationsAround(Double latitude, Double longitude){
