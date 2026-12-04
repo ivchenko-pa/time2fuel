@@ -34,9 +34,13 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
 
         const isPostcode = "0123456789".includes(value.trim()[0]);
         const fieldName = isPostcode ? "postalCode" : "name";
-        const url_request = "https://openplzapi.org/de/Localities?pageSize=20&" + fieldName + "=^" + value;
         setLoading(true);
-        axios.get(url_request)
+        axios.get("https://openplzapi.org/de/Localities", {
+                params: {
+                    pageSize: 20,
+                    [fieldName]: "^" + value
+                }
+            })
             .then(response => {
                 setHasMore(response.data.length === 20);
                 setOpenPlzSuggestions(response.data);
@@ -61,12 +65,15 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
             const nextPage = page + 1;
             const isPostcode = "0123456789".includes(location.trim()[0]);
             const fieldName = isPostcode ? "postalCode" : "name";
-            const url_request =
-                "https://openplzapi.org/de/Localities?pageSize=20&page=" +
-                nextPage + "&" + fieldName + "=^" + location;
 
             setLoading(true);
-            axios.get(url_request)
+            axios.get("https://openplzapi.org/de/Localities", {
+                    params: {
+                        pageSize: 20,
+                        page: nextPage,
+                        [fieldName]: "^" + location
+                    }
+                })
                 .then(response => {
 
                     if (response.data.length === 0) {
@@ -87,11 +94,13 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
     }
 
     function handleSelect(item: any) {
-        const params = new URLSearchParams({
-            q: item.postalCode,
-        });
-        const url_request = `https://photon.komoot.io/api/?${params}&countrycode=DE`;
-        axios.get(url_request)
+
+        axios.get("https://photon.komoot.io/api/", {
+                params: {
+                    q: item.postalCode,
+                    countrycode: "DE"
+                }
+            })
             .then(response => {
                 setCoordinates([
                     response.data.features[0].geometry.coordinates[0],
@@ -110,9 +119,12 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
         if (coordinates.length !== 2) {
             return;
         }
-        axios.get("/api/stations" +
-            "?longitude=" + coordinates[0] +
-            "&latitude=" + coordinates[1])
+        axios.get("/api/stations", {
+                params: {
+                    longitude: coordinates[0],
+                    latitude: coordinates[1]
+                }
+            })
             .then((response) => {
                 props.setStations(response.data)
             })
