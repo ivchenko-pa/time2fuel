@@ -63,7 +63,7 @@ class UserServiceTest {
         //THEN
             fail("Expected Exception not thrown, even though profile with email: \"abc@gmail.com\", that does not exist.");
         } catch (UsernameNotFoundException e) {
-            assertEquals("User with abc@gmail.com could not be found.", e.getMessage());
+            assertEquals("User with email abc@gmail.com could not be found.", e.getMessage());
         }
     }
 
