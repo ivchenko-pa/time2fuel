@@ -17,7 +17,7 @@ public class UserController {
 
     final UserService userService;
 
-    @GetMapping
+    @GetMapping(produces = "text/plain")
     public String getUser(){
         return SecurityContextHolder
                 .getContext()
@@ -25,7 +25,7 @@ public class UserController {
                 .getName();
     }
 
-    @PostMapping("/login")
+    @PostMapping(value ="/login", produces = "text/plain")
     public String login(){
                 return SecurityContextHolder
                 .getContext()
