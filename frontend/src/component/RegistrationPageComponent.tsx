@@ -17,10 +17,10 @@ export default function RegistrationPageComponent(props:Readonly<RegistrationPag
         props.setCredentials({username:email, password})
         axios.post("/api/user/createNew", {email, password})
             .then(r => {
-                console.log(r.data);
                 nav("/completeProfile")
             })
-            .catch(e => console.log(e))
+            .catch(error => {
+                alert("Registration error: " + error.response?.data?.message);})
     }
 
     return (

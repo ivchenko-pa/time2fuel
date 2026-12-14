@@ -9,7 +9,6 @@ export default function LoginPageComponent(props: Readonly<LoginPageComponentPro
 
     const [email, setEmail] = useState<string>("")
     const [password, setPassword] = useState<string>("")
-
     const nav = useNavigate();
 
     function submitLogin(e: SubmitEvent<HTMLFormElement>) {
@@ -18,8 +17,11 @@ export default function LoginPageComponent(props: Readonly<LoginPageComponentPro
             .then(r => {
                 props.setUser(r.data);
                 setPassword("");
+                nav("/");
             })
-            .then(() => nav("/"))
+            .catch((error) => {
+                alert("Login error: Email or password is not correct, or user doesn't exist.");
+            })
     }
 
     return (

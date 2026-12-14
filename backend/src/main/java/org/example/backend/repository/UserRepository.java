@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends MongoRepository<MongoUser, String> {
     Optional<MongoUser> findByEmail(String email);
+    boolean existsMongoUserByEmail(String email);
 }

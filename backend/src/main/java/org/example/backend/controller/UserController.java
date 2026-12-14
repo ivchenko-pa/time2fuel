@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.example.backend.dto.MongoUserDto;
 import org.example.backend.model.MongoUser;
-import org.example.backend.security.MongoUserDetailsService;
 import org.example.backend.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -15,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class UserController {
 
-    final MongoUserDetailsService mongoUserDetailsService;
     final UserService userService;
 
     @GetMapping
@@ -35,8 +33,8 @@ public class UserController {
     }
 
     @PostMapping("/createNew")
-    public MongoUser createNewUser(@RequestBody MongoUserDto mongoUserDto){
-        return mongoUserDetailsService.createNewUser(mongoUserDto);
+    public void createNewUser(@RequestBody MongoUserDto mongoUserDto){
+        userService.createNewUser(mongoUserDto);
     }
 
     @GetMapping("/logout")
@@ -54,6 +52,6 @@ public class UserController {
 
     @PostMapping("/profile")
     public void updateProfile(@AuthenticationPrincipal MongoUser mongoUser, @RequestBody MongoUserDto mongoUserDto){
-        userService.updateProfile(mongoUser.id(), mongoUserDto);
+        userService.updateProfile(mongoUser.email(), mongoUserDto);
     }
 }

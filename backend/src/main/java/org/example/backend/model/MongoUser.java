@@ -12,7 +12,6 @@ import java.util.Collections;
 @Builder
 @With
 public record MongoUser(
-        String id,
         String email,
         String name,
         String password,
