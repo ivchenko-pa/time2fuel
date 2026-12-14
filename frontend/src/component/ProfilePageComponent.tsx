@@ -11,7 +11,7 @@ export default function ProfilePageComponent() {
     const [stations, setStations] = useState<Station[] | undefined>();
 
     useEffect(() => {
-        axios.get("api/user/profile")
+        axios.get("/api/user/profile")
             .then(r => {
                 console.log(r.data);
                 setUserProfile(r.data);
