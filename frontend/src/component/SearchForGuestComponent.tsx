@@ -129,7 +129,6 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
                 props.setStations(response.data)
             })
             .catch((error) => {
-                console.error(error.response?.data);
                 props.setServiceAvailable(false);
                 alert("Could not get stations: " + error.response?.data?.message);
             });

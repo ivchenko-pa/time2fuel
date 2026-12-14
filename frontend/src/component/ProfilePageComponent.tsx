@@ -26,7 +26,6 @@ export default function ProfilePageComponent() {
                         setStations(response.data)
                     })
                     .catch((error) => {
-                        console.error(error.response?.data);
                         alert("Could not get stations: " + error.response?.data?.message);
                     });
             })

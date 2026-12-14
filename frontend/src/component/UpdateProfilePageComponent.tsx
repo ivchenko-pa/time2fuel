@@ -20,17 +20,13 @@ export default function UpdateProfilePageComponent(props: Readonly<UpdateProfile
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-        console.log(props.credentials);
         axios.post("/api/user/login", undefined, {auth: props.credentials})
             .then(r => {
                 props.setUser(r.data);
                 props.setCredentials({username: "", password: ""});
             }).then(()=>{
             axios.post("/api/user/profile", {name: name, car: car, consumption: consumption, latitude:latitude, longitude:longitude})
-                .then(r => {
-                    console.log(r.data);
-                    nav("/")
-                })
+                .then(() =>  nav("/"))
                 .catch(e => console.log(e));}
         );
     }
