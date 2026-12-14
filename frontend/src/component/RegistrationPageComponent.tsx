@@ -1,4 +1,4 @@
-import {type ChangeEvent, type SubmitEvent, useState} from "react";
+import {type SubmitEvent, useState} from "react";
 import axios from "axios";
 import {useNavigate} from "react-router-dom";
 import type {Credentials} from "../type/Credentials.ts";
@@ -16,9 +16,7 @@ export default function RegistrationPageComponent(props:Readonly<RegistrationPag
         event.preventDefault();
         props.setCredentials({username:email, password})
         axios.post("/api/user/createNew", {email, password})
-            .then(r => {
-                nav("/completeProfile")
-            })
+            .then(()=> nav("/completeProfile"))
             .catch(error => {
                 alert("Registration error: " + error.response?.data?.message);})
     }

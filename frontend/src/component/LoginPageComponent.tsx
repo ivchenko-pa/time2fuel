@@ -19,7 +19,7 @@ export default function LoginPageComponent(props: Readonly<LoginPageComponentPro
                 setPassword("");
                 nav("/");
             })
-            .catch((error) => {
+            .catch(() => {
                 alert("Login error: Email or password is not correct, or user doesn't exist.");
             })
     }
