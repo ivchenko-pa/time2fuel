@@ -13,7 +13,6 @@ export default function ProfilePageComponent() {
     useEffect(() => {
         axios.get("/api/user/profile")
             .then(r => {
-                console.log(r.data);
                 setUserProfile(r.data);
                 axios.get("/api/stations", {
                         params: {

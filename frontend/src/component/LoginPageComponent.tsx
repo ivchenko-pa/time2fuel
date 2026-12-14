@@ -55,12 +55,12 @@ export default function LoginPageComponent(props: Readonly<LoginPageComponentPro
                 <button type="submit">Login</button>
             </form>
 
-            <label>
+            <p>
                 I'm new here and would like to create an account.
                 <button onClick={() => nav("/newUser")}>
                     Create account
                 </button>
-            </label>
+            </p>
 
         </main>
     )

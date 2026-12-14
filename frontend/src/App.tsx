@@ -18,10 +18,7 @@ function App() {
 
     useEffect(() => {
         axios.get("/api/user")
-            .then((r) => {
-                console.log(r.data);
-                setUser(r.data);
-            })
+            .then((r) => setUser(r.data))
             .finally(()=>setLoading(false));
     }, [])
 
