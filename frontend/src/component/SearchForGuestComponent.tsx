@@ -36,11 +36,11 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
         const fieldName = isPostcode ? "postalCode" : "name";
         setLoading(true);
         axios.get("https://openplzapi.org/de/Localities", {
-                params: {
-                    pageSize: 20,
-                    [fieldName]: "^" + value
-                }
-            })
+            params: {
+                pageSize: 20,
+                [fieldName]: "^" + value
+            }
+        })
             .then(response => {
                 setHasMore(response.data.length === 20);
                 setOpenPlzSuggestions(response.data);
@@ -68,12 +68,12 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
 
             setLoading(true);
             axios.get("https://openplzapi.org/de/Localities", {
-                    params: {
-                        pageSize: 20,
-                        page: nextPage,
-                        [fieldName]: "^" + location
-                    }
-                })
+                params: {
+                    pageSize: 20,
+                    page: nextPage,
+                    [fieldName]: "^" + location
+                }
+            })
                 .then(response => {
 
                     if (response.data.length === 0) {
@@ -96,11 +96,11 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
     function handleSelect(item: any) {
 
         axios.get("https://photon.komoot.io/api/", {
-                params: {
-                    q: item.postalCode,
-                    countrycode: "DE"
-                }
-            })
+            params: {
+                q: item.postalCode,
+                countrycode: "DE"
+            }
+        })
             .then(response => {
                 setCoordinates([
                     response.data.features[0].geometry.coordinates[0],
@@ -120,25 +120,28 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
             return;
         }
         axios.get("/api/stations", {
-                params: {
-                    longitude: coordinates[0],
-                    latitude: coordinates[1]
-                }
-            })
+            params: {
+                longitude: coordinates[0],
+                latitude: coordinates[1]
+            }
+        })
             .then((response) => {
                 props.setStations(response.data)
             })
             .catch((error) => {
-                console.error(error.response?.data);
                 props.setServiceAvailable(false);
                 alert("Could not get stations: " + error.response?.data?.message);
             });
     }
 
     return (
-        <form onSubmit={handleSubmit} className="location-search">
-                <label htmlFor="location">
+        <main>
+            <strong>
+                Hello, Guest! Please log in to enjoy personalized services.
+            </strong>
 
+            <form onSubmit={handleSubmit} className="location-search">
+                <label htmlFor="location">
                     <input
                         type="text"
                         id="location"
@@ -161,7 +164,8 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
                         ))}
                     </div>
                 }
-        </form>
+            </form>
+        </main>
     );
 }
 

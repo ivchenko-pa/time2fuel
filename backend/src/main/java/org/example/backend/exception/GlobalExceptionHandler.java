@@ -23,5 +23,12 @@ public class GlobalExceptionHandler {
     public ErrorMessage handleRestClientException(RestClientException e) {
         return new ErrorMessage("Fuel price service is currently unavailable", Instant.now());
     }
+
+    @ExceptionHandler(MongoUserAlreadyExist.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorMessage handleMongoUserAlreadyExistException(MongoUserAlreadyExist e) {
+        return new ErrorMessage(e.getMessage(), Instant.now());
+    }
+
 }
 
