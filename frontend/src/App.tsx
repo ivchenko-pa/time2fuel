@@ -44,8 +44,8 @@ function App() {
             <Routes>
                 <Route path={"/"} element={
                                       user === 'anonymousUser'
-                                          ? <LandingPageComponent/>
-                                          : <ProfilePageComponent/>
+                                          ? <LandingPageComponent user={user}/>
+                                          : <ProfilePageComponent user={user}/>
                                   }/>
                 <Route path={"/newUser"} element={<RegistrationPageComponent setCredentials={setCredentials}/>}/>
                 <Route path={"/completeProfile"} element={<UpdateProfilePageComponent

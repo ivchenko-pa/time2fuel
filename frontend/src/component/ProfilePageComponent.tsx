@@ -4,7 +4,11 @@ import type {UserProfile} from "../type/UserProfile.ts";
 import type {Station} from "../type/Station.ts";
 import StationPreviewComponent from "./StationPreviewComponent.tsx";
 
-export default function ProfilePageComponent() {
+type ProfilePageComponentProps={
+    user:string,
+}
+
+export default function ProfilePageComponent(props: Readonly<ProfilePageComponentProps>) {
 
     const [loading, setLoading] = useState(true);
     const [userProfile, setUserProfile] = useState<UserProfile | undefined>(undefined);
@@ -63,8 +67,9 @@ export default function ProfilePageComponent() {
             </p>
             {stations &&
                 stations.map((station) => <StationPreviewComponent
-                    key={station.id}
-                    station={station}/>)
+                                                            key={station.id}
+                                                            station={station}
+                                                            user={props.user}/>)
             }
 
         </section>

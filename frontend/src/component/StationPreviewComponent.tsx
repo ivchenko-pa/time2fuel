@@ -2,6 +2,7 @@ import type {Station} from "../type/Station.ts";
 
 type StationPreviewProps = {
     station: Station,
+    user: string,
 }
 
 function formatAddress(station: Station): string {
@@ -11,22 +12,30 @@ function formatAddress(station: Station): string {
     return [streetLine, cityLine].filter(value => value !== "").join(", ");
 }
 
-export default function StationPreviewComponent({station}: Readonly<StationPreviewProps>) {
+export default function StationPreviewComponent(props: Readonly<StationPreviewProps>) {
     return (
         <div className="station-preview">
             <p>
-                <strong>{station.brand ? station.brand : "NoName Station"}</strong>
+                <strong>{props.station.brand ? props.station.brand : "NoName Station"}</strong>
                 {" - "}
-                {station.dist} km
+                {props.station.dist} km
                 {" - "}
-                <strong className={station.isOpen ? "open" : "closed"}>{station.isOpen ? "Open" : "Closed"}</strong>
+                <strong className={props.station.isOpen ? "open" : "closed"}>{props.station.isOpen ? "Open" : "Closed"}</strong>
+                {props.user !== 'anonymousUser' &&
+                    <>
+                    {" - "}
+                    <>Travel distance: {props.station.drivingDist/1000} km</>
+                    {" - "}
+                    <>Travel time: {props.station.drivingDuration/60} minutes</>
+                    </>
+                }
             </p>
             <ul>
-                <li>Super E5: {station.e5}</li>
-                <li>Super E10: {station.e10}</li>
-                <li>Diesel: {station.diesel}</li>
+                <li>Super E5: {props.station.e5}</li>
+                <li>Super E10: {props.station.e10}</li>
+                <li>Diesel: {props.station.diesel}</li>
             </ul>
-            <p>{formatAddress(station)}</p>
+            <p>{formatAddress(props.station)}</p>
         </div>
     );
 }

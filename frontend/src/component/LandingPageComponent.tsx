@@ -3,7 +3,11 @@ import type {Station} from "../type/Station.ts";
 import SearchForGuestComponent from "./SearchForGuestComponent.tsx";
 import StationPreviewComponent from "./StationPreviewComponent.tsx";
 
-export default function LandingPageComponent() {
+type LandingPageComponentProps={
+    user:string,
+}
+
+export default function LandingPageComponent(props: Readonly<LandingPageComponentProps>) {
 
     const [stations, setStations] = useState<Station[] | undefined>()
     const [serviceAvailable, setServiceAvailable] = useState(true);
@@ -16,7 +20,8 @@ export default function LandingPageComponent() {
         {stations &&
             stations.map((station) => <StationPreviewComponent
                 key={station.id}
-                station={station}/>)
+                station={station}
+                user={props.user}/>)
         }
     </main>);
 }
