@@ -2,7 +2,6 @@ import type {Station} from "../type/Station.ts";
 
 type StationPreviewProps = {
     station: Station,
-    user: string,
 }
 
 function formatAddress(station: Station): string {
@@ -10,6 +9,36 @@ function formatAddress(station: Station): string {
     const postCode = station.postCode ? String(station.postCode).padStart(5, "0") : "";
     const cityLine = [postCode, station.place].filter(value => value !== undefined && value !== null && value !== "").join(" ");
     return [streetLine, cityLine].filter(value => value !== "").join(", ");
+}
+
+function formatDrivingDistance(meters: number): string {
+    const roundedMeters = Math.round(meters);
+    if (roundedMeters < 1000) {
+        return `${roundedMeters} m`;
+    }
+    const km = meters / 1000;
+    return meters < 2000
+        ? `${km.toFixed(2)} km`
+        : `${km.toFixed(1)} km`;
+}
+
+function formatDrivingDuration(seconds: number): string {
+    const totalSeconds = Math.round(seconds);
+    if (totalSeconds < 60) {
+        return `${totalSeconds} sec`;
+    }
+    if (totalSeconds < 300) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const restSeconds = totalSeconds % 60;
+        return `${minutes} min ${restSeconds} sec`;
+    }
+    if (totalSeconds <= 3600) {
+        return `${Math.ceil(seconds / 60)} min`;
+    }
+    const totalMinutes = Math.ceil(seconds / 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const restMinutes = totalMinutes % 60;
+    return `${hours} h ${restMinutes} min`;
 }
 
 export default function StationPreviewComponent(props: Readonly<StationPreviewProps>) {
@@ -21,12 +50,12 @@ export default function StationPreviewComponent(props: Readonly<StationPreviewPr
                 {props.station.dist} km
                 {" - "}
                 <strong className={props.station.isOpen ? "open" : "closed"}>{props.station.isOpen ? "Open" : "Closed"}</strong>
-                {props.user !== 'anonymousUser' &&
+                {props.station.drivingDist != null && props.station.drivingDuration != null &&
                     <>
                     {" - "}
-                    <>Travel distance: {props.station.drivingDist/1000} km</>
+                    <>Travel distance: {formatDrivingDistance(props.station.drivingDist)}</>
                     {" - "}
-                    <>Travel time: {props.station.drivingDuration/60} minutes</>
+                    <>Travel time: {formatDrivingDuration(props.station.drivingDuration)}</>
                     </>
                 }
             </p>

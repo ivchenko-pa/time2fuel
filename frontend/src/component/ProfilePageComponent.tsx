@@ -4,20 +4,18 @@ import type {UserProfile} from "../type/UserProfile.ts";
 import type {Station} from "../type/Station.ts";
 import StationPreviewComponent from "./StationPreviewComponent.tsx";
 
-type ProfilePageComponentProps={
-    user:string,
-}
-
-export default function ProfilePageComponent(props: Readonly<ProfilePageComponentProps>) {
+export default function ProfilePageComponent() {
 
     const [loading, setLoading] = useState(true);
     const [userProfile, setUserProfile] = useState<UserProfile | undefined>(undefined);
     const [stations, setStations] = useState<Station[] | undefined>();
+    const [stationsLoading, setStationsLoading] = useState(false);
 
     useEffect(() => {
         axios.get("/api/user/profile")
             .then(r => {
                 setUserProfile(r.data);
+                setStationsLoading(true);
                 axios.get("/api/stations", {
                         params: {
                             longitude: r.data.longitude,
@@ -30,7 +28,8 @@ export default function ProfilePageComponent(props: Readonly<ProfilePageComponen
                     })
                     .catch((error) => {
                         alert("Could not get stations: " + error.response?.data?.message);
-                    });
+                    })
+                    .finally(() => setStationsLoading(false));
             })
 
             .finally(() => {
@@ -65,11 +64,12 @@ export default function ProfilePageComponent(props: Readonly<ProfilePageComponen
             <p>
                 Based on your location, we can show you nearby gas stations and help you find the best fuel prices.
             </p>
+            {stationsLoading && <p>Loading...</p>}
             {stations &&
                 stations.map((station) => <StationPreviewComponent
                                                             key={station.id}
                                                             station={station}
-                                                            user={props.user}/>)
+                                                            />)
             }
 
         </section>

@@ -1,5 +1,7 @@
 package org.example.backend.service;
 
+import lombok.extern.slf4j.Slf4j;
+import org.example.backend.exception.OsrmInvalidResponseException;
 import org.example.backend.exception.TankerkoenigNotOkResponseException;
 import org.example.backend.model.OsrmTableResponse;
 import org.example.backend.model.Station;
@@ -7,12 +9,13 @@ import org.example.backend.model.StationsListResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 
+@Slf4j
 @Service
 public class SearchStationsService {
 
@@ -31,7 +34,7 @@ public class SearchStationsService {
     @Value("${tankerkoenig.api.key}")
     private String apiKey;
 
-    public List<Station> getStationsAround(Double latitude, Double longitude) {
+    public List<Station> getStationsAround(Double latitude, Double longitude, boolean withDrivingInfo) {
 
         StationsListResponse stationsListResponse = restClient.get()
                 .uri(uriBuilder -> uriBuilder
@@ -51,22 +54,43 @@ public class SearchStationsService {
             throw new TankerkoenigNotOkResponseException(errorMessage);
         }
 
-        List<Station> rawStations = stationsListResponse.stations();
-        List<Station> preparedStation = computeDrivingTimeAndDistance(rawStations, latitude, longitude);
-        //return stationsListResponse.stations();
-        return preparedStation;
+        List<Station> stationsList = stationsListResponse.stations();
+
+        if (!withDrivingInfo || stationsList.isEmpty()) {
+            return stationsList;
+        }
+
+        try {
+            Map<String, List<Double>> drivingInfo = computeDrivingTimeAndDistance(stationsList, latitude, longitude);
+            List<Double> distances = drivingInfo.get("Distances");
+            List<Double> durations = drivingInfo.get("Durations");
+
+            List<Station> stationsWithDrivingDistanceAndDuration = new ArrayList<>();
+            for (int i = 0; i < stationsList.size(); i++) {
+                stationsWithDrivingDistanceAndDuration.add(stationsList.get(i)
+                        .withDrivingDist(distances.get(i))
+                        .withDrivingDuration(durations.get(i)));
+            }
+            return stationsWithDrivingDistanceAndDuration;
+        } catch (OsrmInvalidResponseException e) {
+            log.warn("OSRM returned an unusable response, returning stations without driving info: {}", e.getMessage());
+            return stationsList;
+        } catch (RestClientResponseException e) {
+            log.warn("OSRM responded with {}: {}, returning stations without driving info",
+                    e.getStatusCode(), e.getResponseBodyAsString());
+            return stationsList;
+        } catch (RestClientException e) {
+            log.warn("OSRM request failed, returning stations without driving info: {}", e.getMessage());
+            return stationsList;
+        }
     }
 
-    public List<Station> computeDrivingTimeAndDistance(List<Station> rawStations, Double latitude, Double longitude) {
-
-        if (rawStations.isEmpty()) {
-            return rawStations;
-        }
+    public Map<String,List<Double>> computeDrivingTimeAndDistance(List<Station> rawStations, Double sourceLatitude, Double sourceLongitude) {
 
         List<String> coordinates = new ArrayList<>();
 
         // Source (user): longitude, latitude
-        coordinates.add(longitude + "," + latitude);
+        coordinates.add(sourceLongitude + "," + sourceLatitude);
 
         // Destinations (stations): longitude, latitude
         rawStations.forEach(station ->
@@ -81,6 +105,7 @@ public class SearchStationsService {
 
         OsrmTableResponse response = osrmClient.get()
                 .uri(uri)
+                // Request an uncompressed body: a gzip-compressed response would otherwise fail JSON parsing
                 .header("Accept-Encoding", "identity")
                 .retrieve()
                 .body(OsrmTableResponse.class);
@@ -89,22 +114,20 @@ public class SearchStationsService {
                 || !"Ok".equals(response.code())
                 || response.distances() == null
                 || response.durations() == null) {
-            throw new IllegalStateException("OSRM calculation failed");
+            throw new OsrmInvalidResponseException(response == null
+                    ? "empty response body"
+                    : "code=" + response.code()
+                        + ", distances " + (response.distances() == null ? "missing" : "present")
+                        + ", durations " + (response.durations() == null ? "missing" : "present"));
         }
 
         List<Double> distances = response.distances().get(0);
         List<Double> durations = response.durations().get(0);
+        var drivingTimeAndDistance = new HashMap<String, List<Double>>();
+        //distances[0] and duration[0] are the numbers from source (user) to itself, i.a. 0
+        drivingTimeAndDistance.put("Distances", distances.subList(1,distances.size()));
+        drivingTimeAndDistance.put("Durations", durations.subList(1,durations.size()));
 
-        //distances[0] and duration[0] are the numbers from source (user) to itself, e.a. 0
-        List<Station> updatedStations = new ArrayList<>();
-        for(int i = 0; i < rawStations.size(); i++){
-            updatedStations.add(
-                rawStations.get(i)
-                        .withDrivingDist(distances.get(i+1))
-                        .withDrivingDuration(durations.get(i+1))
-            );
-        }
-
-        return updatedStations;
+        return drivingTimeAndDistance;
     }
 }

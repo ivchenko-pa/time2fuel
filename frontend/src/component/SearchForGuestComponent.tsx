@@ -4,9 +4,10 @@ import axios from "axios";
 import type {OpenPlzSuggestion} from "../type/OpenPlzSuggestion.ts";
 
 type SearchForGuestProps = {
-    setStations: (stations: Station[]) => void;
+    setStations: (stations: Station[] | undefined) => void;
     serviceAvailable: boolean;
     setServiceAvailable: (isAvailable: boolean) => void;
+    setStationsLoading: (isLoading: boolean) => void;
 }
 
 export default function SearchForGuestComponent(props: Readonly<SearchForGuestProps>) {
@@ -119,6 +120,8 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
         if (coordinates.length !== 2) {
             return;
         }
+        props.setStationsLoading(true);
+        props.setStations(undefined);
         axios.get("/api/stations", {
             params: {
                 longitude: coordinates[0],
@@ -131,7 +134,8 @@ export default function SearchForGuestComponent(props: Readonly<SearchForGuestPr
             .catch((error) => {
                 props.setServiceAvailable(false);
                 alert("Could not get stations: " + error.response?.data?.message);
-            });
+            })
+            .finally(() => props.setStationsLoading(false));
     }
 
     return (
