@@ -85,7 +85,7 @@ public class SearchStationsService {
         }
     }
 
-    public Map<String,List<Double>> computeDrivingTimeAndDistance(List<Station> rawStations, Double sourceLatitude, Double sourceLongitude) {
+    private Map<String,List<Double>> computeDrivingTimeAndDistance(List<Station> rawStations, Double sourceLatitude, Double sourceLongitude) {
 
         List<String> coordinates = new ArrayList<>();
 
