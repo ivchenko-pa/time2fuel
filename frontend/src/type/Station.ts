@@ -7,6 +7,8 @@ export type Station = {
     lat: number,
     lng: number,
     dist: number,
+    drivingDist: number | null,
+    drivingDuration: number | null,
     diesel: number,
     e5: number,
     e10: number,
