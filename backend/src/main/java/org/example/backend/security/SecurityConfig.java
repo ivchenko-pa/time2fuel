@@ -23,8 +23,9 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/api/user/profile").authenticated()
-                    .anyRequest().permitAll())
+                        .requestMatchers("/api/user/profile").authenticated()
+                        .requestMatchers("/api/car/techSpecs").authenticated()
+                        .anyRequest().permitAll())
                 .sessionManagement(c -> c.sessionCreationPolicy(SessionCreationPolicy.ALWAYS))
                 .httpBasic(Customizer.withDefaults())
                 .build();

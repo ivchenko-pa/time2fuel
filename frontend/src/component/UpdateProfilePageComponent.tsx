@@ -1,38 +1,42 @@
 import {type SubmitEvent, useState} from "react";
 import axios from "axios";
 import {useNavigate} from "react-router-dom";
-import type {Credentials} from "../type/Credentials.ts";
+import type {Car} from "../type/Car.ts";
+import CarSelectionComponent from "./CarSelectionComponent.tsx";
 
-type UpdateProfilePageComponentProps = {
-    credentials: Credentials,
-    setCredentials: (credentials: Credentials) => void,
-    setUser:(username:string) => void
-}
 
-export default function UpdateProfilePageComponent(props: Readonly<UpdateProfilePageComponentProps>) {
+export default function UpdateProfilePageComponent() {
 
     const [name, setName] = useState("");
-    const [car, setCar] = useState("");
-    const [consumption, setConsumption] = useState("");
+    const [car, setCar] = useState<Car>({
+        brand: "",
+        model: "",
+        yearOfProduction: "",
+        engine: "",
+        fuelType: undefined,
+        consumption: "",
+        tankVolume: ""
+    });
     const [latitude, setLatitude] = useState("");
     const [longitude, setLongitude] = useState("");
+
     const nav = useNavigate();
+
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-        axios.post("/api/user/login", undefined, {auth: props.credentials})
-            .then(r => {
-                props.setUser(r.data);
-                props.setCredentials({username: "", password: ""});
-            }).then(()=>{
-            axios.post("/api/user/profile", {name: name, car: car, consumption: consumption, latitude:latitude, longitude:longitude})
-                .then(() =>  nav("/"))
-                .catch(e => console.log(e));}
-        );
+                axios.post("/api/user/profile", {
+                    name: name,
+                    car: car,
+                    latitude: latitude,
+                    longitude: longitude
+                })
+                    .then(() => nav("/"))
+                    .catch(e => console.log(e));
     }
 
     return (
-        <main>
+        <main className="form-page">
             <section>
                 Welcome aboard! Please complete your profile
                 to receive personalized recommendations.
@@ -51,31 +55,7 @@ export default function UpdateProfilePageComponent(props: Readonly<UpdateProfile
                     />
                 </label>
 
-                <label htmlFor="car">
-                    <strong>Car:</strong>
-                    <input
-                        type="text"
-                        id="car"
-                        placeholder="e.g. Volkswagen Golf"
-                        value={car}
-                        onChange={e => setCar(e.target.value)}
-                        required
-                    />
-                </label>
-
-                <label htmlFor="consumption">
-                    <strong>Fuel consumption (L/100 km):</strong>
-                    <input
-                        type="number"
-                        id="consumption"
-                        placeholder="e.g. 6.5"
-                        value={consumption}
-                        onChange={e => setConsumption(e.target.value)}
-                        min="0"
-                        step="0.1"
-                        required
-                    />
-                </label>
+                <CarSelectionComponent car={car} setCar={setCar}/>
 
                 <label htmlFor="latitude">
                     <strong>Latitude:</strong>

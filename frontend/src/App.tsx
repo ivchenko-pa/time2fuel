@@ -5,13 +5,11 @@ import {useEffect, useState} from "react";
 import axios from "axios";
 import LoginPageComponent from "./component/LoginPageComponent.tsx";
 import ProfilePageComponent from "./component/ProfilePageComponent.tsx";
-import type {Credentials} from "./type/Credentials.ts";
 import UpdateProfilePageComponent from "./component/UpdateProfilePageComponent.tsx";
 
 function App() {
 
     const [user, setUser] = useState<string>("anonymousUser")
-    const [credentials, setCredentials] = useState<Credentials>({username: "", password: ""});
     const [loading, setLoading] = useState(true);
     const routLocation = useLocation().pathname;
     const nav = useNavigate();
@@ -47,13 +45,8 @@ function App() {
                                           ? <LandingPageComponent/>
                                           : <ProfilePageComponent/>
                                   }/>
-                <Route path={"/newUser"} element={<RegistrationPageComponent setCredentials={setCredentials}/>}/>
-                <Route path={"/completeProfile"} element={<UpdateProfilePageComponent
-                    setUser={setUser}
-                    credentials={credentials}
-                    setCredentials={setCredentials}
-                />
-                }/>
+                <Route path={"/newUser"} element={<RegistrationPageComponent setUser={setUser}/>}/>
+                <Route path={"/completeProfile"} element={<UpdateProfilePageComponent/>}/>
                 <Route path={"/login"} element={<LoginPageComponent setUser={setUser}/>}/>
             </Routes>
             <footer>

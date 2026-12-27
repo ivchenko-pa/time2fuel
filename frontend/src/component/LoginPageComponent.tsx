@@ -25,7 +25,7 @@ export default function LoginPageComponent(props: Readonly<LoginPageComponentPro
     }
 
     return (
-        <main>
+        <main className="form-page">
             <h2>Login</h2>
             <form onSubmit={submitLogin}>
                 <label htmlFor="email">

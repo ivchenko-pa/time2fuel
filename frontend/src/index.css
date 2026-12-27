@@ -44,3 +44,11 @@ footer {
     flex-direction: column;
     align-items: center;
 }
+
+.form-page,
+.form-page form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}

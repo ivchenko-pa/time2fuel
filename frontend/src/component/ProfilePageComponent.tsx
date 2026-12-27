@@ -33,7 +33,6 @@ export default function ProfilePageComponent() {
             })
 
             .finally(() => {
-                console.log(userProfile)
                 setLoading(false)
             })
     }, []);
@@ -48,12 +47,25 @@ export default function ProfilePageComponent() {
 
             <p>
                 <strong>Car:</strong>
-                <span>{userProfile?.car}</span>
+                <span>{userProfile?.car?.brand} {userProfile?.car?.model}</span>
             </p>
-
+            <p>
+                <strong>Fuel:</strong>
+                <span>{userProfile?.car?.fuelType?.startsWith("E")
+                    ?
+                    "Benzin Super " + userProfile.car.fuelType
+                    :
+                    "Diesel"
+                }
+                </span>
+            </p>
+            <p>
+                <strong>Tank volume:</strong>
+                <span>{userProfile?.car?.tankVolume}</span>
+            </p>
             <p>
                 <strong>Fuel consumption:</strong>
-                <span>{userProfile?.consumption} L/100 km</span>
+                <span>{userProfile?.car?.consumption} L/100 km</span>
             </p>
 
             <strong>Your location:</strong>
@@ -67,9 +79,9 @@ export default function ProfilePageComponent() {
             {stationsLoading && <p>Loading...</p>}
             {stations &&
                 stations.map((station) => <StationPreviewComponent
-                                                            key={station.id}
-                                                            station={station}
-                                                            />)
+                    key={station.id}
+                    station={station}
+                />)
             }
 
         </section>

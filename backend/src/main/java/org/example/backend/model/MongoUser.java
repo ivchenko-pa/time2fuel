@@ -17,8 +17,7 @@ public record MongoUser(
         String email,
         String name,
         String password,
-        String car,
-        String consumption,
+        Car car,
         String longitude,
         String latitude
 ) implements UserDetails {
