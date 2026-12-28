@@ -25,14 +25,18 @@ export default function UpdateProfilePageComponent() {
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-                axios.post("/api/user/profile", {
-                    name: name,
-                    car: car,
-                    latitude: latitude,
-                    longitude: longitude
-                })
-                    .then(() => nav("/"))
-                    .catch(e => console.log(e));
+        if (!car.fuelType || !car.consumption || !car.tankVolume) {
+            alert("Please complete your car details first.");
+            return;
+        }
+        axios.post("/api/user/profile", {
+            name: name,
+            car: car,
+            latitude: latitude,
+            longitude: longitude
+        })
+            .then(() => nav("/"))
+            .catch(() => alert("Could not save your profile. Please try again."));
     }
 
     return (

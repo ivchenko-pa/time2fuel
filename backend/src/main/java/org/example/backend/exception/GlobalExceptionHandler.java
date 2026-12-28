@@ -23,7 +23,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RestClientException.class)
     @ResponseStatus(HttpStatus.BAD_GATEWAY)
     public ErrorMessage handleRestClientException(RestClientException e) {
-        return new ErrorMessage("Fuel price service is currently unavailable", Instant.now());
+        log.warn("External API request failed: {}", e.getMessage());
+        return new ErrorMessage("External service is currently unavailable", Instant.now());
     }
 
     @ExceptionHandler(MongoUserAlreadyExist.class)
@@ -43,6 +44,13 @@ public class GlobalExceptionHandler {
     public ErrorMessage handleGeminiServiceUnavailableException(GeminiServiceUnavailableException e) {
         log.warn(e.getMessage());
         return new ErrorMessage("AI assistant is struggling currently to provide valid response.", Instant.now());
+    }
+
+    @ExceptionHandler(MobileDeException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ErrorMessage handleMobileDeException(MobileDeException e) {
+        log.warn(e.getMessage());
+        return new ErrorMessage("Brands/Models provider returned invalid response", Instant.now());
     }
 }
 

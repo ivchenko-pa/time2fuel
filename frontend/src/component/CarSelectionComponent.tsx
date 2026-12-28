@@ -14,23 +14,27 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
 
     const [brands, setBrands] = useState<CarBrandModelEntity[]>([]);
     const [brandsloading, setBrandsLoading] = useState(true);
+    const [brandsLoadingError, setBrandsLoadingError] = useState(false);
     const [models, setModels] = useState<CarBrandModelEntity[]>([]);
     const [modelsLoading, setModelsLoading] = useState(true);
+    const [modelsLoadingError, setModelsLoadingError] = useState(false);
     const [enginesLoading, setEnginesLoading] = useState(true);
-    const [error, setError] = useState<String | null>(null);
     const yearsOfProduction: number[] = [];
     const [techSpecs, setTechSpecs] = useState<TechSpec[]>([]);
     const firstRender = useRef(true);
     const [isGeminiError, setIsGeminiError] = useState(false);
     const [isGeminiUnavailable, setIsGeminiUnavailable] = useState(false);
+    const [geminiErrorMessage, setGeminiErrorMessage] = useState("");
+    const isOtherCar = props.car.brand === "ANDERE" || props.car.model === "ANDERE";
     const [manualSetupMode, setManualSetupMode] = useState(false);
-    const [geminiErrorMessage, setGeminiErrorMessage] = useState("")
+
     for (let i = new Date().getFullYear(), k = 0; i > 1886; i--, k++) {
         yearsOfProduction[k] = i;
     }
 
     function fetchEngines() {
         if (
+            !isOtherCar &&
             props.car.brand &&
             props.car.model &&
             props.car.yearOfProduction
@@ -39,20 +43,17 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
             setIsGeminiError(false)
             setIsGeminiUnavailable(false)
             setGeminiErrorMessage("")
-            console.log(props.car)
             axios.post("/api/car/techSpecs", props.car)
                 .then((r) => {
                     setTechSpecs(r.data);
                 })
                 .catch((e) => {
-                    if (e.response?.status === 503) {
+                    if (e.response?.status !== 400) {
                         setIsGeminiUnavailable(true);
                         setGeminiErrorMessage(e.response?.data?.message);
-                        console.log("Gemini service unavailable: " + geminiErrorMessage);
                     } else {
                         setIsGeminiError(true)
                         setGeminiErrorMessage(e.response?.data?.message)
-                        console.log("Gemini thinks you are wrong: " + geminiErrorMessage)
                     }
                 })
                 .finally(() => {
@@ -73,7 +74,7 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
                     setBrands(r.data);
                 })
                 .catch(() => {
-                    setError("Could not fetch car brands")
+                    setBrandsLoadingError(true);
                 })
                 .finally(() => setBrandsLoading(false));
         } else {
@@ -88,91 +89,112 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
                     setModels(r.data);
                 })
                 .catch(() => {
-                    setError("Could not fetch car models")
+                    setModelsLoadingError(true);
                 })
                 .finally(() => setModelsLoading(false));
         }
     }, [props.car.brand]);
 
+    function setBrand(brand: string) {
+        setIsGeminiError(false);
+        setIsGeminiUnavailable(false);
+        setModelsLoadingError(false);
+        brand === "ANDERE" ? setManualSetupMode(true) : setManualSetupMode(false);
+        props.setCar((prev: Car) => ({
+            ...prev,
+            brand: brand,
+            model: "",
+            yearOfProduction: "",
+            engine: "",
+            fuelType: undefined,
+            tankVolume: "",
+            consumption: ""
+        }));
+    }
+
+    function setModel(model: string) {
+        setIsGeminiError(false);
+        setIsGeminiUnavailable(false);
+        model === "ANDERE" ? setManualSetupMode(true) : setManualSetupMode(false);
+        props.setCar((prev: Car) => ({
+            ...prev,
+            model: model,
+            yearOfProduction: "",
+            engine: "",
+            fuelType: undefined,
+            tankVolume: "",
+            consumption: ""
+        }));
+    }
 
     return <>
         <label htmlFor="brand">
             <strong>Car brand:</strong>
-            <select
-                id="brand"
-                value={props.car.brand}
-                onChange={(e) => {
-                    setIsGeminiError(false);
-                    e.target.value === "ANDERE" ? setManualSetupMode(true) : setManualSetupMode(false);
-                    props.setCar((prev: Car) => ({
-                        ...prev,
-                        brand: e.target.value,
-                        model: "",
-                        yearOfProduction: "",
-                        engine: "",
-                        fuelType: undefined,
-                        tankVolume: "",
-                        consumption: ""
-                    }));
-                }
-                }
-                disabled={brandsloading || !!error}
-                required
-            >
-                <option value="">
-                    {brandsloading ? 'Loading...' : 'Select car brand'}
-                </option>
+            {brandsLoadingError ?
+                <input type="text" value={props.car.brand} onChange={(e) => {
+                    setBrand(e.target.value);
+                }} required/>
+                :
+                <select
+                    id="brand"
+                    value={props.car.brand}
+                    onChange={(e) => {
+                        setBrand(e.target.value);
+                    }
+                    }
+                    disabled={brandsloading}
+                    required
+                >
+                    <option value="">
+                        {brandsloading ? 'Loading...' : 'Select car brand'}
+                    </option>
 
-                {
-                    brands.map((brand) => (
-                        <option key={brand.name} value={brand.name}>
-                            {brand.description}
-                        </option>
-                    ))
-                }
-            </select>
+                    {
+                        brands.map((brand) => (
+                            <option key={brand.name} value={brand.name}>
+                                {brand.description}
+                            </option>
+                        ))
+                    }
+                </select>
+            }
         </label>
 
         {props.car.brand !== "" && props.car.brand !== "ANDERE" &&
             <label htmlFor="model">
                 <strong>Model:</strong>
-                <select
-                    id="model"
-                    value={props.car.model}
-                    onChange={(e) => {
-                        setIsGeminiError(false);
-                        setManualSetupMode(false);
-                        e.target.value === "ANDERE" ? setManualSetupMode(true) : setManualSetupMode(false);
-                        props.setCar((prev: Car) => ({
-                            ...prev,
-                            model: e.target.value,
-                            yearOfProduction: "",
-                            engine: "",
-                            fuelType: undefined,
-                            tankVolume: "",
-                            consumption: ""
-                        }));
-                    }
-                    }
-                    disabled={modelsLoading || !!error}
-                    required
-                >
-                    <option value="">
-                        {modelsLoading ? 'Loading...' : 'Select car model'}
-                    </option>
+                {(brandsLoadingError || modelsLoadingError) ?
+                    <input type="text" value={props.car.model} onChange={(e) => {
+                        setModel(e.target.value);
+                    }} required/>
+                    :
+                    <select
+                        id="model"
+                        value={props.car.model}
+                        onChange={(e) => {
+                            setModel(e.target.value);
+                        }
+                        }
+                        disabled={modelsLoading}
+                        required
+                    >
+                        <option value="">
+                            {modelsLoading ? 'Loading...' : 'Select car model'}
+                        </option>
 
-                    {
-                        models.map((model) => (
-                            <option key={model.name} value={model.name}>
-                                {model.description}
-                            </option>
-                        ))
-                    }
-                </select>
+                        {
+                            models.map((model) => (
+                                <option key={model.name} value={model.name}>
+                                    {model.description}
+                                </option>
+                            ))
+                        }
+                    </select>
+                }
             </label>
         }
 
-        {props.car.model !== "" && !manualSetupMode &&
+        {(props.car.model !== "" || isOtherCar) &&
             <label htmlFor="yearOfProduction">
                 <strong>Year of production:</strong>
                 <select
@@ -180,21 +202,24 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
                     value={props.car.yearOfProduction}
                     onChange={(e) => {
                         setIsGeminiError(false);
-                        setManualSetupMode(false);
-                        props.setCar((prev: Car) => ({
-                            ...prev,
-                            yearOfProduction: e.target.value,
-                            engine: "",
-                            fuelType: undefined,
-                            tankVolume: "",
-                            consumption: ""
-                        }));
+                        setIsGeminiUnavailable(false);
+                        setManualSetupMode(isOtherCar);
+                        props.setCar((prev: Car) => isOtherCar
+                            ? {...prev, yearOfProduction: e.target.value}
+                            : {
+                                ...prev,
+                                yearOfProduction: e.target.value,
+                                engine: "",
+                                fuelType: undefined,
+                                tankVolume: "",
+                                consumption: ""
+                            });
                     }
                     }
                     required
                 >
                     <option value="">
-                        Select year of Production model
+                        Select year
                     </option>
 
                     {
@@ -210,11 +235,12 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
 
         {(isGeminiError || isGeminiUnavailable) &&
             <div>
-                <p>{geminiErrorMessage}</p>
+                <p>AI hint: {geminiErrorMessage}</p>
                 {!manualSetupMode &&
                     <div>
                         {isGeminiError &&
-                            <p>You can adjust input above or proceed with setting manually if you believe everything is
+                            <p>You can adjust input above or proceed with setting manually if you believe
+                                everything is
                                 properly set.</p>
                         }
                         {isGeminiUnavailable &&
@@ -228,13 +254,13 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
                         }
 
                         <input type="button" value="Proceed with setting manually" onClick={() => {
+                            setIsGeminiUnavailable(false);
                             setManualSetupMode(true)
                         }}/>
                     </div>
                 }
                 {manualSetupMode &&
-                    <strong>Set Fuel type, Consumption and Tank volume in appropriate fields below to get all properly
-                        set.</strong>
+                    <strong>Set Fuel type, Consumption and Tank volume:</strong>
                 }
             </div>
         }
@@ -259,7 +285,7 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
                     }
                     }
 
-                    disabled={enginesLoading || !!error}
+                    disabled={enginesLoading}
                     required
                 >
                     <option value="">

@@ -2,12 +2,12 @@ package org.example.backend.service;
 
 import org.example.backend.exception.GeminiServiceUnavailableException;
 import org.example.backend.exception.GeminiTechSpecsNotOkResponseException;
+import org.example.backend.exception.MobileDeException;
 import org.example.backend.model.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -35,24 +35,27 @@ public class CarService {
     private String apiKey;
 
     public List<MobileDeEntity> getMobileDeEntities(String q) {
-        String uri = q.equals("") ? "" : "/" + q + "/models";
-        return mobileDeClient.get()
+        String uri = q.isEmpty() ? "" : "/" + q + "/models";
+        MobileDeResponse response = mobileDeClient.get()
                 .uri(uri)
                 .header("Accept", "application/vnd.de.mobile.api+json")
                 .retrieve()
-                .body(MobileDeResponse.class)
-                .values();
+                .body(MobileDeResponse.class);
+
+        if (response == null || response.values() == null || response.values().isEmpty()) {
+            throw new MobileDeException("Mobile.de returned no brands or models");
+        }
+        return response.values();
     }
 
     public List<TechSpec> getTechSpecs(Car car) {
-
         String prompt = String.format("""
                 Provide engine power, tank volume and fuel consumption (city mode) for:
                 Brand: %s
                 Model: %s
                 Year: %s
                 
-                List all available engine variants for the requested model in this year. 
+                List all available engine variants for the requested model in this year.
                 Tank volume in liters, consumption in l/100km, fuel type can be BENZIN or DIESEL.
                 Indicate explicitly Benzin or Diesel as part of value for "engine" field.
                 If specs are found, return:
@@ -105,12 +108,16 @@ public class CarService {
         JsonNode schema = objectMapper.readTree(RESPONSE_SCHEMA);
 
         try {
+
             GeminiAiResponse response = geminiAiClient
                     .post()
                     .header("x-goog-api-key", apiKey)
                     .body(new GeminiAiRequest(prompt, schema))
                     .retrieve()
                     .body(GeminiAiResponse.class);
+            if (response == null || response.candidates() == null || response.candidates().isEmpty()) {
+                throw new GeminiServiceUnavailableException("Gemini returned no candidates");
+            }
             String json = response.candidates().getFirst()
                     .content().parts().stream()
                     .map(part -> part.text())
@@ -124,7 +131,7 @@ public class CarService {
 
             return techSpecsResponse.specs();
 
-        } catch (HttpServerErrorException.ServiceUnavailable | HttpClientErrorException.TooManyRequests e) {
+        } catch (RestClientException e) {
             throw new GeminiServiceUnavailableException(e.getMessage());
         }
     }

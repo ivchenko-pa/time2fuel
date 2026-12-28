@@ -157,7 +157,7 @@ class SearchStationsControllerTest {
                 //Then
                 .andExpect(MockMvcResultMatchers.status().isBadGateway())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.message")
-                        .value("Fuel price service is currently unavailable"))
+                        .value("External service is currently unavailable"))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.timestamp")
                         .isNotEmpty());
     }
