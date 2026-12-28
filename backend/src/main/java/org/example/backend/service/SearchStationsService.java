@@ -20,15 +20,15 @@ import java.util.*;
 public class SearchStationsService {
 
     public SearchStationsService(RestClient.Builder restClientBuilder) {
-        this.restClient = restClientBuilder
+        this.tankerkoenigClient = restClientBuilder.clone()
                 .baseUrl("https://creativecommons.tankerkoenig.de/json/list.php")
                 .build();
-        this.osrmClient = restClientBuilder
+        this.osrmClient = restClientBuilder.clone()
                 .baseUrl("https://router.project-osrm.org/table/v1/driving")
                 .build();
     }
 
-    private final RestClient restClient;
+    private final RestClient tankerkoenigClient;
     private final RestClient osrmClient;
 
     @Value("${tankerkoenig.api.key}")
@@ -36,7 +36,7 @@ public class SearchStationsService {
 
     public List<Station> getStationsAround(Double latitude, Double longitude, boolean withDrivingInfo) {
 
-        StationsListResponse stationsListResponse = restClient.get()
+        StationsListResponse stationsListResponse = tankerkoenigClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .queryParam("lat", latitude)
                         .queryParam("lng", longitude)

@@ -19,10 +19,10 @@ public class CarService {
 
     public CarService(RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
-        this.mobileDeClient = restClientBuilder
+        this.mobileDeClient = restClientBuilder.clone()
                 .baseUrl("https://services.mobile.de/refdata/classes/Car/makes")
                 .build();
-        this.geminiAiClient = restClientBuilder
+        this.geminiAiClient = restClientBuilder.clone()
                 .baseUrl("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent")
                 .build();
     }
