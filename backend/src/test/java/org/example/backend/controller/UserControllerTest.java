@@ -1,5 +1,6 @@
 package org.example.backend.controller;
 
+import org.example.backend.model.Car;
 import org.example.backend.model.MongoUser;
 import org.example.backend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -61,8 +62,7 @@ class UserControllerTest {
                                     "email": "abc@gmail.com",
                                     "password": "123",
                                     "name": "Alex",
-                                    "car": "BMW",
-                                    "consumption": "8",
+                                    "car": {"brand": "BMW", "consumption": "8"},
                                     "longitude": "9",
                                     "latitude": "40"
                                 }
@@ -73,14 +73,14 @@ class UserControllerTest {
     @Test
     @DirtiesContext
     void createNewUser_returnsError_whenUserExist() throws Exception {
-        MongoUser existingMngoUser = new MongoUser(
-                "abc@gmail.com",
-                "Alex",
-                "123",
-                "BMW",
-                "6.2",
-                "9",
-                "40");
+        MongoUser existingMngoUser = MongoUser.builder()
+                .email("abc@gmail.com")
+                .name("Alex")
+                .password("123")
+                .car(Car.builder().brand("BMW").consumption("6.2").build())
+                .longitude("9")
+                .latitude("40")
+                .build();
         repo.save(existingMngoUser);
         mockMvc.perform(post("/api/user/createNew")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -89,8 +89,7 @@ class UserControllerTest {
                                     "email": "abc@gmail.com",
                                     "password": "123",
                                     "name": "Alex",
-                                    "car": "BMW",
-                                    "consumption": "6.2",
+                                    "car": {"brand": "BMW", "consumption": "6.2"},
                                     "longitude": "9",
                                     "latitude": "40"
                                 }
