@@ -3,6 +3,7 @@ package org.example.backend.service;
 import org.example.backend.exception.GeminiServiceUnavailableException;
 import org.example.backend.exception.GeminiTechSpecsNotOkResponseException;
 import org.example.backend.exception.MobileDeException;
+import org.example.backend.exception.MobileDeUnavailableException;
 import org.example.backend.model.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -35,16 +36,20 @@ public class CarService {
 
     public List<MobileDeEntity> getMobileDeEntities(String q) {
         String uri = q.isEmpty() ? "" : "/" + q + "/models";
-        MobileDeResponse response = mobileDeClient.get()
-                .uri(uri)
-                .header("Accept", "application/vnd.de.mobile.api+json")
-                .retrieve()
-                .body(MobileDeResponse.class);
+        try {
+            MobileDeResponse response = mobileDeClient.get()
+                    .uri(uri)
+                    .header("Accept", "application/vnd.de.mobile.api+json")
+                    .retrieve()
+                    .body(MobileDeResponse.class);
 
-        if (response == null || response.values() == null || response.values().isEmpty()) {
-            throw new MobileDeException("Mobile.de returned no brands or models");
+            if (response == null || response.values() == null || response.values().isEmpty()) {
+                throw new MobileDeException("Mobile.de returned no brands or models");
+            }
+            return response.values();
+        } catch (RestClientException e) {
+            throw new MobileDeUnavailableException(e.getMessage());
         }
-        return response.values();
     }
 
     public List<TechSpec> getTechSpecs(Car car) {

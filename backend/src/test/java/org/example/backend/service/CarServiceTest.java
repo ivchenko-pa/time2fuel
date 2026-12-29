@@ -3,6 +3,7 @@ package org.example.backend.service;
 import org.example.backend.exception.GeminiServiceUnavailableException;
 import org.example.backend.exception.GeminiTechSpecsNotOkResponseException;
 import org.example.backend.exception.MobileDeException;
+import org.example.backend.exception.MobileDeUnavailableException;
 import org.example.backend.model.Car;
 import org.example.backend.model.MobileDeEntity;
 import org.example.backend.model.TechSpec;
@@ -191,6 +192,22 @@ class CarServiceTest {
             fail("Expected Exception not thrown, even though Gemini returned no candidates.");
         } catch (GeminiServiceUnavailableException e) {
             assertEquals("Gemini returned no candidates", e.getMessage());
+        }
+    }
+
+    @Test
+    void getMobileDeEntities_shouldThrowUnavailableException_whenMobileDeIsDown() {
+        //GIVEN
+        server.expect(requestTo(MOBILE_DE_URL)).andRespond(withServerError());
+
+        //WHEN
+        try {
+            service.getMobileDeEntities("");
+
+            //THEN
+            fail("Expected Exception not thrown, even though mobile.de is down.");
+        } catch (MobileDeUnavailableException e) {
+            assertTrue(e.getMessage().contains("500"));
         }
     }
 }

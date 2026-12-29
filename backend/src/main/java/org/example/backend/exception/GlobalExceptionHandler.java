@@ -47,10 +47,16 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MobileDeException.class)
-    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
     public ErrorMessage handleMobileDeException(MobileDeException e) {
         log.warn(e.getMessage());
         return new ErrorMessage("Brands/Models provider returned invalid response", Instant.now());
     }
-}
 
+    @ExceptionHandler(MobileDeUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ErrorMessage handleMobileDeUnavailableException(MobileDeUnavailableException e) {
+        log.warn(e.getMessage());
+        return new ErrorMessage("Brands/Models provider is currently unavailable", Instant.now());
+    }
+}
