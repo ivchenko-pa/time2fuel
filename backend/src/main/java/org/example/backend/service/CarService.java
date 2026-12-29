@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 @Service
 public class CarService {
 
-    public CarService(RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
+    public CarService(RestClient.Builder restClientBuilder, ObjectMapper objectMapper, @Value("${geminiAi.api.key}") String apiKey) {
         this.objectMapper = objectMapper;
         this.mobileDeClient = restClientBuilder.clone()
                 .baseUrl("https://services.mobile.de/refdata/classes/Car/makes")
@@ -25,14 +25,13 @@ public class CarService {
         this.geminiAiClient = restClientBuilder.clone()
                 .baseUrl("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent")
                 .build();
+        this.apiKey = apiKey;
     }
 
     private final RestClient mobileDeClient;
     private final RestClient geminiAiClient;
     private final ObjectMapper objectMapper;
-
-    @Value("${geminiAi.api.key}")
-    private String apiKey;
+    private final String apiKey;
 
     public List<MobileDeEntity> getMobileDeEntities(String q) {
         String uri = q.isEmpty() ? "" : "/" + q + "/models";
