@@ -6,17 +6,22 @@ import org.example.backend.exception.MobileDeException;
 import org.example.backend.exception.MobileDeUnavailableException;
 import org.example.backend.model.*;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
 public class CarService {
+
+    private static final Pattern BRAND_PATTERN = Pattern.compile("[A-Za-z0-9][A-Za-z0-9 ._-]*");
 
     public CarService(RestClient.Builder restClientBuilder, ObjectMapper objectMapper, @Value("${geminiAi.api.key}") String apiKey) {
         this.objectMapper = objectMapper;
@@ -35,10 +40,14 @@ public class CarService {
     private final String apiKey;
 
     public List<MobileDeEntity> getMobileDeEntities(String q) {
-        String uri = q.isEmpty() ? "" : "/" + q + "/models";
+        if (!q.isEmpty() && !BRAND_PATTERN.matcher(q).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid car brand");
+        }
         try {
             MobileDeResponse response = mobileDeClient.get()
-                    .uri(uri)
+                    .uri(uriBuilder -> q.isEmpty()
+                            ? uriBuilder.build()
+                            : uriBuilder.pathSegment(q, "models").build())
                     .header("Accept", "application/vnd.de.mobile.api+json")
                     .retrieve()
                     .body(MobileDeResponse.class);

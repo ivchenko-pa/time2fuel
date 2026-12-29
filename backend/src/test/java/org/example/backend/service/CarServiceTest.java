@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -26,6 +27,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.springframework.test.web.client.ExpectedCount.never;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
 
@@ -209,5 +211,38 @@ class CarServiceTest {
         } catch (MobileDeUnavailableException e) {
             assertTrue(e.getMessage().contains("500"));
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"../../secret", "..", "BMW/..", "BMW?x=1", "BMW#", "BMW%2F.."})
+    void getMobileDeEntities_shouldThrowBadRequestAndNotCallMobileDe_whenBrandIsInvalid(String brand) {
+        //GIVEN
+        server.expect(never(), anything());
+
+        //WHEN
+        try {
+            service.getMobileDeEntities(brand);
+
+            //THEN
+            fail("Expected Exception not thrown, even though brand \"" + brand + "\" is invalid.");
+        } catch (ResponseStatusException e) {
+            assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+        }
+    }
+
+    @Test
+    void getMobileDeEntities_shouldEncodeBrand_whenBrandContainsSpace() {
+        //GIVEN
+        server.expect(requestTo(MOBILE_DE_URL + "/ALFA%20ROMEO/models"))
+                .andRespond(withSuccess("""
+                        {"values": [{"name": "Giulia", "description": "Giulia", "url": "giulia-url"}]}
+                        """, MediaType.APPLICATION_JSON));
+
+        //WHEN
+        List<MobileDeEntity> actual = service.getMobileDeEntities("ALFA ROMEO");
+
+        //THEN
+        assertEquals(List.of(new MobileDeEntity("Giulia", "Giulia", "giulia-url")), actual);
+        server.verify();
     }
 }

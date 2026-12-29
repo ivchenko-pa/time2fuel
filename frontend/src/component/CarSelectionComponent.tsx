@@ -77,7 +77,7 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
                     setBrandsLoadingError(true);
                 })
                 .finally(() => setBrandsLoading(false));
-        } else {
+        } else if (props.car.brand && !isOtherCar && !brandsLoadingError) {
             setModelsLoading(true)
             setModels([]);
             axios.get("/api/car/models", {
@@ -184,7 +184,7 @@ export default function CarSelectionComponent(props: Readonly<CarSelectionCompon
 
                         {
                             models.map((model) => (
-                                <option key={model.name} value={model.name}>
+                                <option key={model.name} value={model.name === "ANDERE" ? model.name : model.description}>
                                     {model.description}
                                 </option>
                             ))
