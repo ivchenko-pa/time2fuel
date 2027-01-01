@@ -2,6 +2,8 @@ package org.example.backend.service;
 
 import org.example.backend.dto.MongoUserDto;
 import org.example.backend.exception.MongoUserAlreadyExist;
+import org.example.backend.model.Car;
+import org.example.backend.model.FuelType;
 import org.example.backend.model.MongoUser;
 import org.example.backend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -18,29 +20,44 @@ import static org.mockito.Mockito.*;
 class UserServiceTest {
 
     @Test
-    void loadUserByUsername_shouldReturnMongoUser_WhenMongoUserExist(){
+    void loadUserByUsername_shouldReturnMongoUser_WhenMongoUserExist() {
 
         //GIVEN
         UserRepository mockRepo = mock(UserRepository.class);
         UserService service = new UserService(mockRepo, new BCryptPasswordEncoder());
-        MongoUser expectedMongoUser = new MongoUser(
-                "abc@gmail.com",
-                "Alex",
-                "123",
-                "BMW",
-                "6.2",
-                "9",
-                "40");
+        MongoUser expectedMongoUser = MongoUser.builder()
+                .email("abc@gmail.com")
+                .name("Alex")
+                .password("abc")
+                .car(Car.builder()
+                        .brand("BMW")
+                        .model("320")
+                        .yearOfProduction("2014")
+                        .tankVolume(40.0)
+                        .fuelType(FuelType.DIESEL)
+                        .consumption("6.2").build())
+                .longitude("9")
+                .latitude("40")
+                .build();
 
         //WHEN
-        when(mockRepo.findByEmail("abc@gmail.com")).thenReturn(Optional.of(new MongoUser(
-                "abc@gmail.com",
-                "Alex",
-                "123",
-                "BMW",
-                "6.2",
-                "9",
-                "40")));
+        when(mockRepo.findByEmail("abc@gmail.com")).thenReturn(Optional.of(MongoUser
+                        .builder()
+                        .email("abc@gmail.com")
+                        .name("Alex")
+                        .password("abc")
+                        .car(Car.builder()
+                                .brand("BMW")
+                                .model("320")
+                                .yearOfProduction("2014")
+                                .tankVolume(40.0)
+                                .fuelType(FuelType.DIESEL)
+                                .consumption("6.2").build())
+                        .longitude("9")
+                        .latitude("40")
+                        .build()
+                )
+        );
         MongoUser actualMongoUser = service.loadUserByUsername("abc@gmail.com");
 
         //THEN
@@ -60,7 +77,7 @@ class UserServiceTest {
         try {
             service.loadUserByUsername("abc@gmail.com");
 
-        //THEN
+            //THEN
             fail("Expected Exception not thrown, even though profile with email: \"abc@gmail.com\", that does not exist.");
         } catch (UsernameNotFoundException e) {
             assertEquals("User with email abc@gmail.com could not be found.", e.getMessage());
@@ -68,29 +85,44 @@ class UserServiceTest {
     }
 
     @Test
-    void getProfile_shouldReturnDto_WhenMongoUserExist(){
+    void getProfile_shouldReturnDto_WhenMongoUserExist() {
 
         //GIVEN
         UserRepository mockRepo = mock(UserRepository.class);
         UserService service = new UserService(mockRepo, new BCryptPasswordEncoder());
-        MongoUserDto expectedMongoUserDto = new MongoUserDto(
-                "abc@gmail.com",
-                "Alex",
-                null,
-                "BMW",
-                "6.2",
-                "9",
-                "40");
+        MongoUserDto expectedMongoUserDto = MongoUserDto.builder()
+                .email("abc@gmail.com")
+                .name("Alex")
+                .password(null)
+                .car(Car.builder()
+                        .brand("BMW")
+                        .model("320")
+                        .yearOfProduction("2014")
+                        .tankVolume(40.0)
+                        .fuelType(FuelType.DIESEL)
+                        .consumption("6.2").build())
+                .longitude("9")
+                .latitude("40")
+                .build();
 
         //WHEN
-        when(mockRepo.findByEmail("abc@gmail.com")).thenReturn(Optional.of(new MongoUser(
-                "abc@gmail.com",
-                "Alex",
-                "123",
-                "BMW",
-                "6.2",
-                "9",
-                "40")));
+        when(mockRepo.findByEmail("abc@gmail.com")).thenReturn(Optional.of(MongoUser
+                        .builder()
+                        .email("abc@gmail.com")
+                        .name("Alex")
+                        .password("abc")
+                        .car(Car.builder()
+                                .brand("BMW")
+                                .model("320")
+                                .yearOfProduction("2014")
+                                .tankVolume(40.0)
+                                .fuelType(FuelType.DIESEL)
+                                .consumption("6.2").build())
+                        .longitude("9")
+                        .latitude("40")
+                        .build()
+                )
+        );
         MongoUserDto actualMongoUserDto = service.getProfile("abc@gmail.com");
 
         //THEN
@@ -103,35 +135,55 @@ class UserServiceTest {
         //GIVEN
         UserRepository mockRepo = mock(UserRepository.class);
         UserService service = new UserService(mockRepo, new BCryptPasswordEncoder());
-        MongoUserDto mongoUserDto = new MongoUserDto(
-                "abc@gmail.com",
-                "John",
-                null,
-                "BMW",
-                "6.2",
-                "9",
-                "40");
+        MongoUserDto mongoUserDto = MongoUserDto.builder()
+                .email("abc@gmail.com")
+                .name("John")
+                .password(null)
+                .car(Car.builder()
+                        .brand("BMW")
+                        .model("320")
+                        .yearOfProduction("2014")
+                        .tankVolume(40.0)
+                        .fuelType(FuelType.DIESEL)
+                        .consumption("6.2").build())
+                .longitude("9")
+                .latitude("40")
+                .build();
 
         //WHEN
-        when(mockRepo.findByEmail("abc@gmail.com")).thenReturn(Optional.of(new MongoUser(
-                "abc@gmail.com",
-                "Alex",
-                "123",
-                "BMW",
-                "6.2",
-                "9",
-                "40")));
+        when(mockRepo.findByEmail("abc@gmail.com")).thenReturn(Optional.of(MongoUser
+                .builder()
+                .email("abc@gmail.com")
+                .name("Alex")
+                .password("abc")
+                .car(Car.builder()
+                        .brand("BMW")
+                        .model("320")
+                        .yearOfProduction("2014")
+                        .tankVolume(40.0)
+                        .fuelType(FuelType.DIESEL)
+                        .consumption("6.2").build())
+                .longitude("9")
+                .latitude("40")
+                .build()));
         service.updateProfile("abc@gmail.com", mongoUserDto);
 
         //THEN
-        verify(mockRepo, times(1)).save(new MongoUser(
-                "abc@gmail.com",
-                "John",
-                "123",
-                "BMW",
-                "6.2",
-                "9",
-                "40") );
+        verify(mockRepo, times(1)).save(MongoUser
+                .builder()
+                .email("abc@gmail.com")
+                .name("John")
+                .password("abc")
+                .car(Car.builder()
+                        .brand("BMW")
+                        .model("320")
+                        .yearOfProduction("2014")
+                        .tankVolume(40.0)
+                        .fuelType(FuelType.DIESEL)
+                        .consumption("6.2").build())
+                .longitude("9")
+                .latitude("40")
+                .build());
     }
 
     @Test
@@ -141,14 +193,20 @@ class UserServiceTest {
         UserRepository mockRepo = mock(UserRepository.class);
         PasswordEncoder mockEncoder = mock(PasswordEncoder.class);
         UserService service = new UserService(mockRepo, mockEncoder);
-        MongoUserDto mongoUserDto = new MongoUserDto(
-                "abc@gmail.com",
-                "John",
-                "123",
-                "BMW",
-                "6.2",
-                "9",
-                "40");
+        MongoUserDto mongoUserDto = MongoUserDto.builder()
+                .email("abc@gmail.com")
+                .name("John")
+                .password("123")
+                .car(Car.builder()
+                        .brand("BMW")
+                        .model("320")
+                        .yearOfProduction("2014")
+                        .tankVolume(40.0)
+                        .fuelType(FuelType.DIESEL)
+                        .consumption("6.2").build())
+                .longitude("9")
+                .latitude("40")
+                .build();
 
         //WHEN
         when(mockEncoder.encode("123")).thenReturn("abc");
@@ -156,14 +214,22 @@ class UserServiceTest {
         service.createNewUser(mongoUserDto);
 
         //THEN
-        verify(mockRepo, times(1)).save(new MongoUser(
-                "abc@gmail.com",
-                "John",
-                mockEncoder.encode("123"),
-                "BMW",
-                "6.2",
-                "9",
-                "40") );
+        verify(mockRepo, times(1)).save(MongoUser
+                        .builder()
+                        .email("abc@gmail.com")
+                        .name("John")
+                        .password(mockEncoder.encode("123"))
+                        .car(Car.builder()
+                                .brand("BMW")
+                                .model("320")
+                                .yearOfProduction("2014")
+                                .tankVolume(40.0)
+                                .fuelType(FuelType.DIESEL)
+                                .consumption("6.2").build())
+                        .longitude("9")
+                        .latitude("40")
+                        .build()
+                );
     }
 
     @Test
@@ -172,21 +238,27 @@ class UserServiceTest {
         //GIVEN
         UserRepository mockRepo = mock(UserRepository.class);
         UserService service = new UserService(mockRepo, new BCryptPasswordEncoder());
-        MongoUserDto mongoUserDto = new MongoUserDto(
-                "abc@gmail.com",
-                "John",
-                "123",
-                "BMW",
-                "6.2",
-                "9",
-                "40");
+        MongoUserDto mongoUserDto = MongoUserDto.builder()
+                .email("abc@gmail.com")
+                .name("John")
+                .password("123")
+                .car(Car.builder()
+                        .brand("BMW")
+                        .model("320")
+                        .yearOfProduction("2014")
+                        .tankVolume(40.0)
+                        .fuelType(FuelType.DIESEL)
+                        .consumption("6.2").build())
+                .longitude("9")
+                .latitude("40")
+                .build();
 
         //WHEN
         when(mockRepo.existsMongoUserByEmail("abc@gmail.com")).thenReturn(true);
         try {
             service.createNewUser(mongoUserDto);
 
-        //THEN
+            //THEN
             fail("Expected Exception not thrown, even though profile with email: \"abc@gmail.com\" already exists.");
         } catch (MongoUserAlreadyExist e) {
             assertEquals("User with email: abc@gmail.com already exist.", e.getMessage());

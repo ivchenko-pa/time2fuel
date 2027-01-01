@@ -1,10 +1,9 @@
 import {type SubmitEvent, useState} from "react";
 import axios from "axios";
 import {useNavigate} from "react-router-dom";
-import type {Credentials} from "../type/Credentials.ts";
 
 type RegistrationPageComponentProps = {
-    setCredentials:(credentials:Credentials)=>void,
+    setUser: (username: string) => void
 }
 
 export default function RegistrationPageComponent(props:Readonly<RegistrationPageComponentProps>) {
@@ -14,15 +13,24 @@ export default function RegistrationPageComponent(props:Readonly<RegistrationPag
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-        props.setCredentials({username:email, password})
         axios.post("/api/user/createNew", {email, password})
-            .then(()=> nav("/completeProfile"))
+            .then(()=> {
+                return axios.post("/api/user/login", undefined, {auth: {username:email, password}})
+                    .then(r => {
+                        props.setUser(r.data);
+                        setEmail("");
+                        setPassword("");
+                    })
+                    .then(()=>nav("/completeProfile"))
+                })
             .catch(error => {
-                alert("Registration error: " + error.response?.data?.message);})
+                alert("Registration error: " + error.response?.data?.message);
+            })
+
     }
 
     return (
-        <main>
+        <main className="form-page">
             <h2>Registration</h2>
 
             <form onSubmit={handleSubmit}>

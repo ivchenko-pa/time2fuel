@@ -1,0 +1,1 @@
+export type FuelType = "E5" | "E10" | "DIESEL"

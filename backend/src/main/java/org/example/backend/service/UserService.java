@@ -42,7 +42,6 @@ public class UserService implements UserDetailsService {
                 .latitude(mongoUserDto.latitude())
                 .longitude(mongoUserDto.longitude())
                 .car(mongoUserDto.car())
-                .consumption(mongoUserDto.consumption())
                 .build();
         repo.save(mongoUser);
     }
@@ -57,7 +56,6 @@ public class UserService implements UserDetailsService {
                 .latitude(mongoUser.latitude())
                 .longitude(mongoUser.longitude())
                 .car(mongoUser.car())
-                .consumption(mongoUser.consumption())
                 .build();
     }
 
@@ -68,8 +66,7 @@ public class UserService implements UserDetailsService {
                 .withName(mongoUserDto.name())
                 .withLatitude(mongoUserDto.latitude())
                 .withLongitude(mongoUserDto.longitude())
-                .withCar(mongoUserDto.car())
-                .withConsumption(mongoUserDto.consumption()));
+                .withCar(mongoUserDto.car()));
     }
 
 }

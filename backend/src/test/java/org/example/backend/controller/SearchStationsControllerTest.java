@@ -1,5 +1,6 @@
 package org.example.backend.controller;
 
+import org.example.backend.service.CarService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -9,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -32,10 +34,10 @@ class SearchStationsControllerTest {
     private MockMvc mockMvc;
     @Autowired
     private MockRestServiceServer mockRestServiceServer;
-
+    @MockitoBean
+    private CarService carService;
     @Value("${tankerkoenig.api.key}")
     private String apiKey;
-
     private static final String TANKERKOENIG_URL =
             "https://creativecommons.tankerkoenig.de/json/list.php?lat=48.6787&lng=9.011&rad=25&sort=dist&type=all&apikey=";
     // user lng,lat ; station lng,lat
@@ -155,7 +157,7 @@ class SearchStationsControllerTest {
                 //Then
                 .andExpect(MockMvcResultMatchers.status().isBadGateway())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.message")
-                        .value("Fuel price service is currently unavailable"))
+                        .value("External service is currently unavailable"))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.timestamp")
                         .isNotEmpty());
     }

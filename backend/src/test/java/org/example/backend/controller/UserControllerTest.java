@@ -1,5 +1,6 @@
 package org.example.backend.controller;
 
+import org.example.backend.model.Car;
 import org.example.backend.model.MongoUser;
 import org.example.backend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -61,8 +63,7 @@ class UserControllerTest {
                                     "email": "abc@gmail.com",
                                     "password": "123",
                                     "name": "Alex",
-                                    "car": "BMW",
-                                    "consumption": "8",
+                                    "car": {"brand": "BMW", "consumption": "8"},
                                     "longitude": "9",
                                     "latitude": "40"
                                 }
@@ -73,14 +74,14 @@ class UserControllerTest {
     @Test
     @DirtiesContext
     void createNewUser_returnsError_whenUserExist() throws Exception {
-        MongoUser existingMngoUser = new MongoUser(
-                "abc@gmail.com",
-                "Alex",
-                "123",
-                "BMW",
-                "6.2",
-                "9",
-                "40");
+        MongoUser existingMngoUser = MongoUser.builder()
+                .email("abc@gmail.com")
+                .name("Alex")
+                .password("123")
+                .car(Car.builder().brand("BMW").consumption("6.2").build())
+                .longitude("9")
+                .latitude("40")
+                .build();
         repo.save(existingMngoUser);
         mockMvc.perform(post("/api/user/createNew")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -89,8 +90,7 @@ class UserControllerTest {
                                     "email": "abc@gmail.com",
                                     "password": "123",
                                     "name": "Alex",
-                                    "car": "BMW",
-                                    "consumption": "6.2",
+                                    "car": {"brand": "BMW", "consumption": "6.2"},
                                     "longitude": "9",
                                     "latitude": "40"
                                 }
@@ -98,5 +98,57 @@ class UserControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("User with email: abc@gmail.com already exist."))
                 .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
+    @DirtiesContext
+    void updateProfile_savesProfileWithCar_whenAuthenticated() throws Exception {
+        MongoUser mongoUser = MongoUser.builder()
+                .email("abc@gmail.com")
+                .password("123")
+                .build();
+        repo.save(mongoUser);
+
+        mockMvc.perform(post("/api/user/profile")
+                        .with(user(mongoUser))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "name": "Alex",
+                                    "car": {
+                                        "brand": "BMW",
+                                        "model": "320",
+                                        "yearOfProduction": "2014",
+                                        "engine": "320d / Diesel",
+                                        "tankVolume": "57",
+                                        "fuelType": "DIESEL",
+                                        "consumption": "5.8"
+                                    },
+                                    "longitude": "9",
+                                    "latitude": "40"
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/user/profile").with(user(mongoUser)))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {
+                            "email": "abc@gmail.com",
+                            "name": "Alex",
+                            "password": null,
+                            "car": {
+                                "brand": "BMW",
+                                "model": "320",
+                                "yearOfProduction": "2014",
+                                "engine": "320d / Diesel",
+                                "tankVolume": 57.0,
+                                "fuelType": "DIESEL",
+                                "consumption": "5.8"
+                            },
+                            "longitude": "9",
+                            "latitude": "40"
+                        }
+                        """));
     }
 }
